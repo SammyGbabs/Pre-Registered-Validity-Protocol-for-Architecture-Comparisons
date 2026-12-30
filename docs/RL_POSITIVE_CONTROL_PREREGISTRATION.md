@@ -116,7 +116,40 @@ hypothesis; memory is used here because the right answer is known.
 
 ## 8. Pilot disclosure
 
-_(Record every pilot seen before freezing here.)_
+All pilots run before freezing (25 runs, 2026-12-30). They set the learning rate, its decay
+and the step budget. They are calibration, not evidence. Raw rows:
+`results/csv/gate/rl_memory_control_tuning_pilots.csv`.
+
+| Setting | Agent | Mode | d | Seed | Final success | First solved at |
+|---|---|---|---|---|---|---|
+| A: lr 3e-4 constant, 200k | mc_ff_k4 | passive | 2 | 100 | 1.00 | 20000 |
+| A: lr 3e-4 constant, 200k | mc_lstm | passive | 10 | 100 | 1.00 | 170000 |
+| A: lr 3e-4 constant, 200k | mc_ff_k8 | passive | 6 | 100 | 0.75 | never |
+| B: lr 1e-3 constant, 200k | mc_lstm | passive | 10 | 102 | 1.00 | 90000 |
+| B: lr 1e-3 constant, 200k | mc_lstm | passive | 10 | 101 | 1.00 | 70000 |
+| B: lr 1e-3 constant, 200k | mc_ff_k8 | passive | 6 | 101 | 1.00 | 10000 |
+| B: lr 1e-3 constant, 200k | mc_ff_k8 | passive | 6 | 102 | 1.00 | 10000 |
+| B: lr 1e-3 constant, 200k | mc_lstm | passive | 10 | 103 | 0.75 | never |
+| B: lr 1e-3 constant, 200k | mc_ff_k8 | passive | 6 | 103 | 1.00 | 30000 |
+| B: lr 1e-3 constant, 200k | mc_ff_k4 | passive | 2 | 101 | 0.75 | 10000 |
+| C: lr 1e-3 linear decay, 300k | mc_lstm | passive | 10 | 103 | 1.00 | 70000 |
+| C: lr 1e-3 linear decay, 300k | mc_lstm | passive | 10 | 104 | 1.00 | 170000 |
+| C: lr 1e-3 linear decay, 300k | mc_ff_k4 | passive | 2 | 101 | 1.00 | 10000 |
+| C: lr 1e-3 linear decay, 300k | mc_ff_k4 | passive | 2 | 102 | 1.00 | 10000 |
+| C: lr 1e-3 linear decay, 300k | mc_lstm | passive | 10 | 105 | 1.00 | 210000 |
+| C: lr 1e-3 linear decay, 300k | mc_ff_k8 | passive | 6 | 103 | 1.00 | 30000 |
+| C: lr 1e-3 linear decay, 300k | mc_ff_k8 | passive | 6 | 104 | 1.00 | 10000 |
+| C: lr 1e-3 linear decay, 300k | mc_lstm | passive | 0 | 101 | 1.00 | 20000 |
+| C: lr 1e-3 linear decay, 300k | mc_lstm | passive | 6 | 101 | 1.00 | 20000 |
+| C: lr 1e-3 linear decay, 300k | mc_lstm | passive | 10 | 106 | 1.00 | 240000 |
+| D: lr 1e-3 linear decay, 400k (current configs) | mc_lstm | passive | 10 | 108 | 1.00 | 60000 |
+| D: lr 1e-3 linear decay, 400k (current configs) | mc_lstm | passive | 10 | 107 | 1.00 | 30000 |
+| D: lr 1e-3 linear decay, 400k (current configs) | mc_ff_k4 | passive | 4 | 107 | 0.50 | never |
+| D-active: as D, active mode, 1M | mc_ff_k4 | active | 0 | 107 | 1.00 | 40000 |
+| D-active: as D, active mode, 1M | mc_lstm | active | 6 | 107 | 1.00 | 50000 |
+
+Not every rung has been gated. Before freezing, run
+`python -m Training.memory_control sweep --stage gate --seed 110` (18 runs) and add it here.
 
 ---
 

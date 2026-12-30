@@ -1,0 +1,66 @@
+"""Scoring logic, on synthetic tables (no experimental results are used here)."""
+import pandas as pd
+import pytest
+
+from Analysis import rl_positive_control_analysis as an
+from Training import memory_control as mc
+
+
+def table(lstm=lambda d: 1.0):
+    rows = []
+    for a in an.AGENTS:
+        for d in an.RUNGS:
+            for s in range(an.N_SEEDS):
+                v = lstm(d) if a == "mc_lstm" else (1.0 if d < an.WINDOW[a] else 0.5)
+                rows.append(dict(stage="claim", agent=a, gap=d, seed=s, success_rate=v))
+    return pd.DataFrame(rows)
+
+
+@pytest.fixture(autouse=True)
+def fast(monkeypatch):
+    monkeypatch.setattr(an, "REPS", 50)
+
+
+def test_expected_pattern_passes():
+    df = table()
+    assert all(an.check_predictions(an.aggregate(df)).values()) and an.leaks(df).empty
+
+
+def test_falling_lstm_fails_attribution_only():
+    held = list(an.check_predictions(an.aggregate(table(lambda d: 1 - d / 20))).values())
+    assert held == [True, True, False]
+
+
+def test_leak_is_detected():
+    df = table()
+    df.loc[(df.agent == "mc_ff_k4") & (df.gap == 6) & (df.seed == 3), "success_rate"] = 1.0
+    assert len(an.leaks(df)) == 1
+
+
+def test_load_rejects_gate_rows_and_missing_runs(tmp_path):
+    p = tmp_path / "x.csv"
+    table().iloc[1:].to_csv(p, index=False)
+    with pytest.raises(ValueError, match="1 runs missing"):
+        an.load(p)
+    table().assign(stage="gate").to_csv(p, index=False)
+    with pytest.raises(ValueError, match="never evidence"):
+        an.load(p)
+
+
+def test_queue_sizes_and_stage_guards(tmp_path):
+    assert len(mc.build_queue("claim", "passive")) == 180
+    assert len(mc.build_queue("claim", "active")) == 40
+    assert len(mc.build_queue("gate", "passive")) == 18
+    with pytest.raises(SystemExit):
+        mc.check_stage("gate", 0)
+    draft, frozen = tmp_path / "d.md", tmp_path / "f.md"
+    draft.write_text("**Status:** DRAFT. Change to `**Status:** FROZEN` later")
+    frozen.write_text("**Status:** FROZEN")
+    assert not mc.prereg_is_frozen(draft) and mc.prereg_is_frozen(frozen)
+
+
+def test_shared_hyperparameters_are_identical():
+    own = {"config_id", "algo", "stack_k", "net_arch", "lstm_hidden"}
+    cfgs = [mc.load_config(f"configs/{a}.yaml") for a in mc.AGENTS]
+    shared = [{k: v for k, v in c.items() if k not in own} for c in cfgs]
+    assert shared[0] == shared[1] == shared[2]

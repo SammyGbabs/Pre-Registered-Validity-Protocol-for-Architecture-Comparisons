@@ -1,6 +1,7 @@
 # Core RL stack
 gymnasium>=1.0,<2.0
 stable-baselines3>=2.0,<3.0
+sb3-contrib>=2.0,<3.0          # RecurrentPPO (Phase 3 memory control)
 minigrid>=2.3,<3.0
 
 # Numerics & plotting
@@ -10,6 +11,7 @@ seaborn>=0.13,<1.0
 
 # Statistical evaluation
 rliable>=1.0,<2.0
+pandas>=2.2,<3.0               # rliable -> arch breaks on pandas 3
 
 # Experiment tracking
 wandb>=0.16,<1.0

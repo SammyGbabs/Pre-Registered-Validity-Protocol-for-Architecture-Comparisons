@@ -1,0 +1,26 @@
+setting,stage,mode,agent,algo,stack_k,gap,seed,env_steps,n_params,success_rate,ctx0,ctx1,ctx2,ctx3,steps_to_solved,wall_s,run_name
+"A: lr 3e-4 constant, 200k",gate,passive,mc_ff_k4,ppo,4,2,100,200704,144299,1.0,1.0,1.0,1.0,1.0,20000,90.2,ppo_mc_ff_k4_passive_d2_seed100
+"A: lr 3e-4 constant, 200k",gate,passive,mc_lstm,recurrent_ppo,1,10,100,200704,143683,1.0,1.0,1.0,1.0,1.0,170000,240.7,recurrent_ppo_mc_lstm_passive_d10_seed100
+"A: lr 3e-4 constant, 200k",gate,passive,mc_ff_k8,ppo,8,6,100,200704,142137,0.75,1.0,1.0,1.0,0.0,-1,88.2,ppo_mc_ff_k8_passive_d6_seed100
+"B: lr 1e-3 constant, 200k",gate,passive,mc_lstm,recurrent_ppo,1,10,102,200704,143683,1.0,1.0,1.0,1.0,1.0,90000,203.1,recurrent_ppo_mc_lstm_passive_d10_seed102
+"B: lr 1e-3 constant, 200k",gate,passive,mc_lstm,recurrent_ppo,1,10,101,200704,143683,1.0,1.0,1.0,1.0,1.0,70000,210.1,recurrent_ppo_mc_lstm_passive_d10_seed101
+"B: lr 1e-3 constant, 200k",gate,passive,mc_ff_k8,ppo,8,6,101,200704,142137,1.0,1.0,1.0,1.0,1.0,10000,90.3,ppo_mc_ff_k8_passive_d6_seed101
+"B: lr 1e-3 constant, 200k",gate,passive,mc_ff_k8,ppo,8,6,102,200704,142137,1.0,1.0,1.0,1.0,1.0,10000,76.9,ppo_mc_ff_k8_passive_d6_seed102
+"B: lr 1e-3 constant, 200k",gate,passive,mc_lstm,recurrent_ppo,1,10,103,200704,143683,0.75,0.0,1.0,1.0,1.0,-1,231.3,recurrent_ppo_mc_lstm_passive_d10_seed103
+"B: lr 1e-3 constant, 200k",gate,passive,mc_ff_k8,ppo,8,6,103,200704,142137,1.0,1.0,1.0,1.0,1.0,30000,85.6,ppo_mc_ff_k8_passive_d6_seed103
+"B: lr 1e-3 constant, 200k",gate,passive,mc_ff_k4,ppo,4,2,101,200704,144299,0.75,0.0,1.0,1.0,1.0,10000,73.3,ppo_mc_ff_k4_passive_d2_seed101
+"C: lr 1e-3 linear decay, 300k",gate,passive,mc_lstm,recurrent_ppo,1,10,103,300032,143683,1.0,1.0,1.0,1.0,1.0,70000,396.6,recurrent_ppo_mc_lstm_passive_d10_seed103
+"C: lr 1e-3 linear decay, 300k",gate,passive,mc_lstm,recurrent_ppo,1,10,104,300032,143683,1.0,1.0,1.0,1.0,1.0,170000,401.8,recurrent_ppo_mc_lstm_passive_d10_seed104
+"C: lr 1e-3 linear decay, 300k",gate,passive,mc_ff_k4,ppo,4,2,101,300032,144299,1.0,1.0,1.0,1.0,1.0,10000,139.7,ppo_mc_ff_k4_passive_d2_seed101
+"C: lr 1e-3 linear decay, 300k",gate,passive,mc_ff_k4,ppo,4,2,102,300032,144299,1.0,1.0,1.0,1.0,1.0,10000,125.1,ppo_mc_ff_k4_passive_d2_seed102
+"C: lr 1e-3 linear decay, 300k",gate,passive,mc_lstm,recurrent_ppo,1,10,105,300032,143683,1.0,1.0,1.0,1.0,1.0,210000,363.2,recurrent_ppo_mc_lstm_passive_d10_seed105
+"C: lr 1e-3 linear decay, 300k",gate,passive,mc_ff_k8,ppo,8,6,103,300032,142137,1.0,1.0,1.0,1.0,1.0,30000,130.7,ppo_mc_ff_k8_passive_d6_seed103
+"C: lr 1e-3 linear decay, 300k",gate,passive,mc_ff_k8,ppo,8,6,104,300032,142137,1.0,1.0,1.0,1.0,1.0,10000,126.0,ppo_mc_ff_k8_passive_d6_seed104
+"C: lr 1e-3 linear decay, 300k",gate,passive,mc_lstm,recurrent_ppo,1,0,101,300032,143683,1.0,1.0,1.0,1.0,1.0,20000,317.0,recurrent_ppo_mc_lstm_passive_d0_seed101
+"C: lr 1e-3 linear decay, 300k",gate,passive,mc_lstm,recurrent_ppo,1,6,101,300032,143683,1.0,1.0,1.0,1.0,1.0,20000,294.8,recurrent_ppo_mc_lstm_passive_d6_seed101
+"C: lr 1e-3 linear decay, 300k",gate,passive,mc_lstm,recurrent_ppo,1,10,106,300032,143683,1.0,1.0,1.0,1.0,1.0,240000,320.2,recurrent_ppo_mc_lstm_passive_d10_seed106
+"D: lr 1e-3 linear decay, 400k (current configs)",gate,passive,mc_lstm,recurrent_ppo,1,10,108,400384,143683,1.0,1.0,1.0,1.0,1.0,60000,479.2,recurrent_ppo_mc_lstm_passive_d10_seed108
+"D: lr 1e-3 linear decay, 400k (current configs)",gate,passive,mc_lstm,recurrent_ppo,1,10,107,400384,143683,1.0,1.0,1.0,1.0,1.0,30000,484.8,recurrent_ppo_mc_lstm_passive_d10_seed107
+"D: lr 1e-3 linear decay, 400k (current configs)",gate,passive,mc_ff_k4,ppo,4,4,107,400384,144299,0.5,1.0,0.0,0.0,1.0,-1,189.4,ppo_mc_ff_k4_passive_d4_seed107
+"D-active: as D, active mode, 1M",gate,active,mc_ff_k4,ppo,4,0,107,1000448,144364,1.0,1.0,1.0,1.0,1.0,40000,513.4,ppo_mc_ff_k4_active_d0_seed107
+"D-active: as D, active mode, 1M",gate,active,mc_lstm,recurrent_ppo,1,6,107,1000448,143748,1.0,1.0,1.0,1.0,1.0,50000,1470.1,recurrent_ppo_mc_lstm_active_d6_seed107

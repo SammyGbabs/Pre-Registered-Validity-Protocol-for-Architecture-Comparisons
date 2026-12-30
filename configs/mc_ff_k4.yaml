@@ -1,0 +1,21 @@
+# RL positive control (docs/RL_POSITIVE_CONTROL_PREREGISTRATION.md) — feedforward, 4-frame stack, parameter-matched to mc_lstm
+config_id: mc_ff_k4
+algo: ppo
+stack_k: 4
+net_arch: {pi: [84, 64], vf: [84, 64]}
+
+# --- shared by all mc_* configs: keep identical ---
+env_steps: {passive: 400000, active: 1000000}
+rungs: {passive: [0, 2, 4, 6, 8, 10], active: [0, 6]}
+n_envs: 8
+n_steps: 128
+batch_size: 256
+n_epochs: 10
+lr: 0.001                      # decays linearly to 0 over the run
+gamma: 0.99
+gae_lambda: 0.95
+clip_range: 0.2
+ent_coef: 0.01
+activation_fn: Tanh
+max_steps: 100
+eval_freq: 10000

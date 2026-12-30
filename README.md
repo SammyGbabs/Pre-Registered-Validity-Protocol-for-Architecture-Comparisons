@@ -99,3 +99,13 @@ MIT — see [`LICENSE`](LICENSE).
 ## Acknowledgements
 
 We thank Eunice Adewusi for her contributions to the earlier unpublished version of this work, including the ethics review and writing of the ethics section.
+
+## RL positive control (in progress)
+
+`docs/RL_POSITIVE_CONTROL_PREREGISTRATION.md` (draft, not frozen) replaces MNIST as the main positive control: recurrent versus frame-stacked policies on one fixed MiniGrid-Memory map, where the only thing that varies is how long ago the cue disappeared.
+
+```bash
+python -m Training.memory_control sweep --stage gate --seed 110   # 18 single-seed checks
+python -m Training.memory_control sweep --stage claim             # 180 runs, blocked until frozen
+python -m Analysis.rl_positive_control_analysis                   # IQM + CIs, prediction checks, figure
+```

@@ -1,0 +1,4 @@
+stage,mode,agent,algo,stack_k,gap,seed,env_steps,n_params,success_rate,ctx0,ctx1,ctx2,ctx3,steps_to_solved,wall_s,run_name
+gate,passive,mc_ff_k4,ppo,4,2,100,200704,144299,1.0,1.0,1.0,1.0,1.0,20000,90.2,ppo_mc_ff_k4_passive_d2_seed100
+gate,passive,mc_lstm,recurrent_ppo,1,10,100,200704,143683,1.0,1.0,1.0,1.0,1.0,170000,240.7,recurrent_ppo_mc_lstm_passive_d10_seed100
+gate,passive,mc_ff_k8,ppo,8,6,100,200704,142137,0.75,1.0,1.0,1.0,0.0,-1,88.2,ppo_mc_ff_k8_passive_d6_seed100

@@ -37,7 +37,7 @@ import numpy as np
 # Algorithms this project trains. A controlled set so a typo in a config never
 # silently produces a new, untracked run-name namespace.
 VALID_ALGOS: frozenset[str] = frozenset(
-    {"dqn", "ppo", "a2c", "double_dqn", "dueling_dqn"}
+    {"dqn", "ppo", "a2c", "double_dqn", "dueling_dqn", "recurrent_ppo"}
 )
 
 # Canonical seed budgets (CLAUDE.md § Statistical reporting:
