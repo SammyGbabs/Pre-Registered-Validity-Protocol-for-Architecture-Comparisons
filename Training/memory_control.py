@@ -71,6 +71,17 @@ def finished(path: Path) -> set[tuple[str, int, int]]:
         return {(r["agent"], int(r["gap"]), int(r["seed"])) for r in csv.DictReader(f)}
 
 
+def set_forget_bias(policy, value: float) -> None:
+    """Start the LSTM forget gates open. PyTorch's default (bias near 0) keeps about half of
+    the state per step, so almost nothing survives a 10-step gap at initialisation."""
+    import torch
+    with torch.no_grad():
+        for lstm in (policy.lstm_actor, policy.lstm_critic):
+            forget = slice(lstm.hidden_size, 2 * lstm.hidden_size)   # gate order: i, f, g, o
+            lstm.bias_ih_l0[forget] = value
+            lstm.bias_hh_l0[forget] = 0.0
+
+
 def evaluate(model, make_env) -> list[float]:
     """Deterministic success on each of the four contexts: an exact score, not a sample."""
     import numpy as np
@@ -121,6 +132,8 @@ def run_one(cfg: dict[str, Any], gap: int, seed: int, mode: str, stage: str, out
                 n_steps=cfg["n_steps"], batch_size=cfg["batch_size"], n_epochs=cfg["n_epochs"],
                 gamma=cfg["gamma"], gae_lambda=cfg["gae_lambda"], clip_range=cfg["clip_range"],
                 ent_coef=cfg["ent_coef"], policy_kwargs=policy_kwargs, seed=seed, device="cpu")
+    if cfg["algo"] == "recurrent_ppo":
+        set_forget_bias(model.policy, cfg["lstm_forget_bias"])
 
     history: list[tuple[int, float]] = []
 

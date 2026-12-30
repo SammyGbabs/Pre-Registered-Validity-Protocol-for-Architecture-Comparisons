@@ -3,6 +3,7 @@ config_id: mc_lstm
 algo: recurrent_ppo
 stack_k: 1
 lstm_hidden: 64
+lstm_forget_bias: 1.0            # default (~0) learns long gaps late or never; see pre-registration s8
 net_arch: {pi: [64], vf: [64]}
 
 # --- shared by all mc_* configs: keep identical ---

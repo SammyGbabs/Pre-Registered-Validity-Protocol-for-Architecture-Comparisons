@@ -1,0 +1,7 @@
+stage,mode,agent,algo,stack_k,gap,seed,env_steps,n_params,success_rate,ctx0,ctx1,ctx2,ctx3,steps_to_solved,wall_s,run_name
+gate,passive,mc_lstm,recurrent_ppo,1,0,120,400384,143683,1.0,1.0,1.0,1.0,1.0,10000,509.8,recurrent_ppo_mc_lstm_passive_d0_seed120
+gate,passive,mc_lstm,recurrent_ppo,1,2,120,400384,143683,1.0,1.0,1.0,1.0,1.0,20000,518.9,recurrent_ppo_mc_lstm_passive_d2_seed120
+gate,passive,mc_lstm,recurrent_ppo,1,4,120,400384,143683,1.0,1.0,1.0,1.0,1.0,10000,452.7,recurrent_ppo_mc_lstm_passive_d4_seed120
+gate,passive,mc_lstm,recurrent_ppo,1,6,120,400384,143683,1.0,1.0,1.0,1.0,1.0,10000,459.8,recurrent_ppo_mc_lstm_passive_d6_seed120
+gate,passive,mc_lstm,recurrent_ppo,1,8,120,400384,143683,1.0,1.0,1.0,1.0,1.0,10000,437.4,recurrent_ppo_mc_lstm_passive_d8_seed120
+gate,passive,mc_lstm,recurrent_ppo,1,10,120,400384,143683,1.0,1.0,1.0,1.0,1.0,30000,437.6,recurrent_ppo_mc_lstm_passive_d10_seed120

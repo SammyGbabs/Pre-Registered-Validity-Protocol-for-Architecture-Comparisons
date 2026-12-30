@@ -60,7 +60,8 @@ forward). The boundary is then a prediction, not a guarantee.
 | `mc_lstm`  | recurrent | reference |
 
 PPO (SB3) and RecurrentPPO (sb3-contrib). All hyperparameters are in `configs/mc_*.yaml`. Budget,
-learning rate, rollout size, discount and entropy bonus are the same for all three.
+learning rate, rollout size, discount and entropy bonus are the same for all three. The LSTM also
+starts with forget-gate bias 1.0 (section 8).
 
 **Runs:** 3 agents x 6 rungs x 10 seeds (0 to 9) = 180, passive mode.
 Secondary: `mc_ff_k4` and `mc_lstm` x d in {0, 6} x 10 seeds = 40, active mode, run only if
@@ -148,8 +149,46 @@ and the step budget. They are calibration, not evidence. Raw rows:
 | D-active: as D, active mode, 1M | mc_ff_k4 | active | 0 | 107 | 1.00 | 40000 |
 | D-active: as D, active mode, 1M | mc_lstm | active | 6 | 107 | 1.00 | 50000 |
 
-Not every rung has been gated. Before freezing, run
-`python -m Training.memory_control sweep --stage gate --seed 110` (18 runs) and add it here.
+### Gate, seed 110, and the LSTM change it caused (2026-12-30)
+
+Setting D, one seed, all 18 cells. Both feedforward agents matched P1 and P2 at every rung. The LSTM
+solved every rung during training but finished at 0.75 at d = 2, 8 and 10 (1.00 at d = 0, 4, 6),
+which would have failed P3.
+
+Diagnosis, 19 LSTM runs (`results/csv/gate/rl_memory_control_lstm_diagnosis.csv`):
+
+| Setting | d | Seed | Final | First solved at | Later evals below 1.0 |
+|---|---|---|---|---|---|
+| current settings (D) | 2 | 110 | 1.00 | 10000 | 3 |
+| D, no advantage normalisation | 2 | 110 | 1.00 | 10000 | 0 |
+| D, no advantage normalisation | 8 | 110 | 1.00 | 40000 | 1 |
+| current settings (D) | 8 | 110 | 1.00 | 40000 | 9 |
+| D, no advantage normalisation | 10 | 110 | 0.50 | never |  |
+| D, 4 epochs | 10 | 110 | 0.50 | never |  |
+| current settings (D) | 10 | 110 | 0.50 | never |  |
+| D, target KL 0.02 | 10 | 110 | 0.50 | never |  |
+| D, 4x rollout and batch | 10 | 110 | 1.00 | 150000 | 0 |
+| D, 4 epochs | 10 | 111 | 0.50 | never |  |
+| current settings (D) | 10 | 111 | 1.00 | 180000 | 1 |
+| D, 4x rollout and batch | 10 | 111 | 0.50 | never |  |
+| D, target KL 0.02 | 10 | 111 | 1.00 | 180000 | 0 |
+| D, forget bias 1 and target KL 0.02 | 10 | 110 | 1.00 | 30000 | 2 |
+| D, forget bias 1 (ADOPTED) | 10 | 110 | 1.00 | 60000 | 0 |
+| D, forget bias 1 and target KL 0.02 | 10 | 111 | 1.00 | 20000 | 2 |
+| D, forget bias 1 (ADOPTED) | 10 | 111 | 1.00 | 20000 | 0 |
+| D, forget bias 1 and target KL 0.02 | 10 | 112 | 1.00 | 10000 | 2 |
+| D, forget bias 1 (ADOPTED) | 10 | 112 | 1.00 | 10000 | 1 |
+
+With PyTorch's default forget-gate bias (near 0) the LSTM found d = 10 late or never under every
+update rule tried. **Adopted change:** forget-gate bias initialised to 1.0 (`lstm_forget_bias` in
+`configs/mc_lstm.yaml`), standard practice for long gaps (Jozefowicz et al., 2015). It applies only
+to the LSTM; the feedforward configs are unchanged, so their seed-110 gate still applies.
+
+Re-gate with the adopted config, LSTM, seed 120: 1.00 at all six rungs, first solved by 30k steps
+(`results/csv/gate/rl_memory_control_lstm_seed120.csv`).
+
+This tunes the recurrent agent until it can learn the task. That is legitimate for a control whose
+purpose is to contain a learnable S, but it must be stated in the paper.
 
 ---
 

@@ -60,7 +60,19 @@ def test_queue_sizes_and_stage_guards(tmp_path):
 
 
 def test_shared_hyperparameters_are_identical():
-    own = {"config_id", "algo", "stack_k", "net_arch", "lstm_hidden"}
+    own = {"config_id", "algo", "stack_k", "net_arch", "lstm_hidden", "lstm_forget_bias"}
     cfgs = [mc.load_config(f"configs/{a}.yaml") for a in mc.AGENTS]
     shared = [{k: v for k, v in c.items() if k not in own} for c in cfgs]
     assert shared[0] == shared[1] == shared[2]
+
+
+def test_forget_bias_sets_only_the_forget_gate():
+    import torch
+    from types import SimpleNamespace
+    a, c = torch.nn.LSTM(3, 4), torch.nn.LSTM(3, 4)
+    before = a.bias_ih_l0.detach().clone()
+    mc.set_forget_bias(SimpleNamespace(lstm_actor=a, lstm_critic=c), 1.0)
+    for m in (a, c):
+        assert torch.all(m.bias_ih_l0[4:8] + m.bias_hh_l0[4:8] == 1.0)
+    keep = [0, 1, 2, 3] + list(range(8, 16))
+    assert torch.equal(a.bias_ih_l0[keep], before[keep])
