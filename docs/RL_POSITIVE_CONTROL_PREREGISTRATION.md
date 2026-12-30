@@ -1,0 +1,123 @@
+# RL Positive Control (Memory Demand) — Pre-Registration
+
+**Status:** DRAFT. Not frozen. Change this line to `**Status:** FROZEN` in its own commit
+before any claim-grade run. `Training/memory_control.py` refuses `--stage claim` until then.
+After freezing, changes are dated amendments at the bottom, never in-place edits.
+
+**Author:** Samuel Babalola. **Date registered:** _(fill at freeze)_
+**Replaces:** the MiniGrid-Memory size ladder (S7 to S17Random) proposed in the project brief.
+
+---
+
+## 0. Why this exists, and why not the stock size ladder
+
+The navigation study exercises the protocol where it returns **no**. This control asks whether
+it returns **yes** on an RL task that contains the precondition, and **no** on a version of the
+same task that does not. It is a check on the protocol, not a contribution about recurrence,
+and it says nothing about inverted actor-critic asymmetry.
+
+- **A** = recurrence (LSTM policy) versus a feedforward policy with a k-frame stack.
+- **S** = the decision requires information that has left the feedforward policy's window.
+
+The stock MiniGrid-Memory sizes do not vary S cleanly (checked on minigrid 3.4.0):
+
+- In S7 and S9 a single frame can show the cue and both choices. A hand-written two-frame
+  policy solves both in 1000/1000 episodes.
+- S17Random draws a random corridor length per episode; about half its corridors are shorter
+  than S13's, so the nominal top rung is not the hardest.
+- Size changes corridor length, horizon and map together with memory demand.
+
+## 1. Task and ladder (the only thing that varies is d)
+
+`Environment/memory_gap.py`: one fixed 13x13 MiniGrid-Memory map. The agent starts at the left
+end and the junction is 10 steps away. A two-way cue is shown in a dedicated observation
+channel. The two arms hold a key and a ball in random order; the correct arm matches the cue.
+
+**d = recall gap:** the cue switches off, permanently for the episode, once the agent is closer
+than d steps to the junction. Map, horizon, dynamics, reward (1 correct, 0 wrong) and
+observation size are identical at every rung.
+
+**Rungs:** d in {0, 2, 4, 6, 8, 10}.
+
+**Primary mode is `passive`:** the agent is carried along the corridor and acts once, at the
+junction. This is deliberate. In a corridor the agent controls, it can store the cue in its own
+behaviour (for example, pausing every step if the cue was a key), and a stacked policy can read
+that back from its window. With no control before the junction that route is closed, which makes
+the following exact rather than approximate:
+
+> A policy with a k-frame window can solve rung d if and only if d <= k - 1. When d >= k, both
+> cues give identical windows at the junction, so a deterministic policy scores exactly 0.5.
+
+**Secondary mode is `active`:** same map and cue rule, but the agent steers (left, right,
+forward). The boundary is then a prediction, not a guarantee.
+
+## 2. Agents
+
+| Agent | Window | Parameters |
+|---|---|---|
+| `mc_ff_k4` | 4 frames | matched to the LSTM within 10% |
+| `mc_ff_k8` | 8 frames | matched to the LSTM within 10% |
+| `mc_lstm`  | recurrent | reference |
+
+PPO (SB3) and RecurrentPPO (sb3-contrib). All hyperparameters are in `configs/mc_*.yaml`. Budget,
+learning rate, rollout size, discount and entropy bonus are the same for all three.
+
+**Runs:** 3 agents x 6 rungs x 10 seeds (0 to 9) = 180, passive mode.
+Secondary: `mc_ff_k4` and `mc_lstm` x d in {0, 6} x 10 seeds = 40, active mode, run only if
+the active gate passes.
+
+## 3. Endpoint and statistics
+
+Score per seed: success rate of the final deterministic policy over all 4 task contexts
+(2 cues x 2 arm orders). This enumerates the task, so there is no evaluation sampling noise.
+Aggregate: IQM and 95% stratified-bootstrap CI (rliable), 10 seeds.
+**Primary endpoint:** gap(d) = IQM(LSTM) - IQM(feedforward), for each k.
+
+Also report the number of seeds at success 1.0. IQM hides up to two failed seeds in ten.
+
+## 4. Predictions
+
+- **P1.** `mc_ff_k4` is >= 0.95 at d in {0, 2} and exactly 0.5 at d in {4, 6, 8, 10}.
+- **P2.** `mc_ff_k8` is >= 0.95 at d in {0, 2, 4, 6} and exactly 0.5 at d in {8, 10}.
+  **The break moves with k.** This is the main evidence that the ladder dials S and not difficulty.
+- **P3 (attribution guard).** `mc_lstm` is >= 0.95 at every rung, and
+  |IQM(d=10) - IQM(d=0)| < 0.05.
+- **P4 (verdicts).** For k=4 the protocol reports "cannot test A" at d in {0, 2} and "can test A"
+  at d >= 4. For k=8 the switch is between d=6 and d=8.
+
+The 0.5 values follow from the design. What the experiment can get wrong is whether the
+feedforward agents learn every rung they are able to solve, and whether the LSTM learns every rung.
+
+## 5. Interpretation table (fixed before claim-grade runs)
+
+| Outcome | Meaning |
+|---|---|
+| P1, P2 and P3 hold | Control passes: the protocol says yes where S is present and no where it is absent, on one RL task. |
+| LSTM also falls as d rises | Attribution fails. The rung is hard to learn, not only memory-dependent. Report; no positive verdict at those rungs. |
+| Feedforward fails where d <= k-1 | Optimisation failure, not S. Those rungs are disqualified. Report. |
+| Feedforward above 0.5 where d >= k | Impossible by design: the cue is leaking. Stop, fix, amend, re-run. |
+| Break does not move with k | The ladder is not dialling S. The control fails. |
+
+## 6. Rules
+
+- Pilots and gates use seeds >= 100, go to `results/csv/gate/`, and are never cited as results.
+- Hyperparameters may change only before freezing, on the basis of pilots. Not after.
+- No extra tasks, agents or rungs without a dated amendment.
+
+## 7. Prior work to cite and distinguish
+
+- Ni et al., NeurIPS 2023: definitions of memory length versus credit-assignment length, and
+  Passive T-Maze, which the passive mode closely resembles.
+- Cherepanov et al., arXiv 2412.06531: a procedure for valid memory evaluation, including
+  MiniGrid-Memory.
+
+The difference to claim: they validate tests of *memory*. This protocol is agnostic to the
+hypothesis; memory is used here because the right answer is known.
+
+## 8. Pilot disclosure
+
+_(Record every pilot seen before freezing here.)_
+
+---
+
+## Amendments
