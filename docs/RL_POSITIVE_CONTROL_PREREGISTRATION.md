@@ -1,10 +1,10 @@
 # RL Positive Control (Memory Demand) — Pre-Registration
 
-**Status:** DRAFT. Not frozen. Change this line to `**Status:** FROZEN` in its own commit
+**Status:** FROZEN. Change this line to `**Status:** FROZEN` in its own commit
 before any claim-grade run. `Training/memory_control.py` refuses `--stage claim` until then.
 After freezing, changes are dated amendments at the bottom, never in-place edits.
 
-**Author:** Samuel Babalola. **Date registered:** _(fill at freeze)_
+**Author:** Samuel Babalola. **Date registered:** 2026-12-31
 **Replaces:** the MiniGrid-Memory size ladder (S7 to S17Random) proposed in the project brief.
 
 ---
