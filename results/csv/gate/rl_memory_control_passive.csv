@@ -20,3 +20,15 @@ gate,passive,mc_lstm,recurrent_ppo,1,4,110,400384,143683,1.0,1.0,1.0,1.0,1.0,100
 gate,passive,mc_lstm,recurrent_ppo,1,6,110,400384,143683,1.0,1.0,1.0,1.0,1.0,40000,746.0,recurrent_ppo_mc_lstm_passive_d6_seed110
 gate,passive,mc_lstm,recurrent_ppo,1,8,110,400384,143683,0.75,1.0,1.0,0.0,1.0,40000,783.8,recurrent_ppo_mc_lstm_passive_d8_seed110
 gate,passive,mc_lstm,recurrent_ppo,1,10,110,400384,143683,0.75,1.0,0.0,1.0,1.0,230000,764.1,recurrent_ppo_mc_lstm_passive_d10_seed110
+gate,passive,mc_lstm,recurrent_ppo,1,0,130,400384,143683,1.0,1.0,1.0,1.0,1.0,10000,776.9,recurrent_ppo_mc_lstm_passive_d0_seed130
+gate,passive,mc_lstm,recurrent_ppo,1,2,130,400384,143683,1.0,1.0,1.0,1.0,1.0,30000,732.4,recurrent_ppo_mc_lstm_passive_d2_seed130
+gate,passive,mc_lstm,recurrent_ppo,1,4,130,400384,143683,1.0,1.0,1.0,1.0,1.0,10000,653.4,recurrent_ppo_mc_lstm_passive_d4_seed130
+gate,passive,mc_lstm,recurrent_ppo,1,6,130,400384,143683,1.0,1.0,1.0,1.0,1.0,10000,704.6,recurrent_ppo_mc_lstm_passive_d6_seed130
+gate,passive,mc_lstm,recurrent_ppo,1,8,130,400384,143683,1.0,1.0,1.0,1.0,1.0,10000,569.8,recurrent_ppo_mc_lstm_passive_d8_seed130
+gate,passive,mc_lstm,recurrent_ppo,1,10,130,400384,143683,1.0,1.0,1.0,1.0,1.0,40000,668.0,recurrent_ppo_mc_lstm_passive_d10_seed130
+gate,passive,mc_lstm,recurrent_ppo,1,0,131,400384,143683,1.0,1.0,1.0,1.0,1.0,10000,655.3,recurrent_ppo_mc_lstm_passive_d0_seed131
+gate,passive,mc_lstm,recurrent_ppo,1,2,131,400384,143683,1.0,1.0,1.0,1.0,1.0,10000,667.0,recurrent_ppo_mc_lstm_passive_d2_seed131
+gate,passive,mc_lstm,recurrent_ppo,1,4,131,400384,143683,1.0,1.0,1.0,1.0,1.0,10000,697.8,recurrent_ppo_mc_lstm_passive_d4_seed131
+gate,passive,mc_lstm,recurrent_ppo,1,6,131,400384,143683,1.0,1.0,1.0,1.0,1.0,10000,582.0,recurrent_ppo_mc_lstm_passive_d6_seed131
+gate,passive,mc_lstm,recurrent_ppo,1,8,131,400384,143683,1.0,1.0,1.0,1.0,1.0,10000,622.9,recurrent_ppo_mc_lstm_passive_d8_seed131
+gate,passive,mc_lstm,recurrent_ppo,1,10,131,400384,143683,1.0,1.0,1.0,1.0,1.0,30000,632.9,recurrent_ppo_mc_lstm_passive_d10_seed131
