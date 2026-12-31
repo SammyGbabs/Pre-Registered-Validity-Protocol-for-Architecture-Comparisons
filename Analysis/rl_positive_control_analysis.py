@@ -2,8 +2,8 @@
 Analysis/rl_positive_control_analysis.py — scores the memory-gap positive control.
 ==================================================================================
 Reads results/csv/claim_grade/rl_memory_control_passive.csv, prints IQM + 95% stratified
-bootstrap CIs, checks predictions P1-P3 of docs/RL_POSITIVE_CONTROL_PREREGISTRATION.md
-and writes figures/rl_memory_control.png. P4 (the verdicts) follows from P1-P3.
+bootstrap CIs, checks predictions P1-P4 of docs/RL_POSITIVE_CONTROL_PREREGISTRATION.md
+and writes figures/rl_memory_control.png.
 
     python -m Analysis.rl_positive_control_analysis
     python -m Analysis.rl_positive_control_analysis --csv <gate csv> --gate   # no figure
@@ -62,6 +62,30 @@ def check_predictions(t: pd.DataFrame) -> dict[str, bool]:
             "P3 (LSTM flat: attribution guard)": bool(p3)}
 
 
+def verdicts(t: pd.DataFrame) -> dict[tuple[str, int], str]:
+    """The pre-registered verdict rule (section 4), applied without discretion."""
+    c = t.set_index(["agent", "gap"])
+    if any(c.iqm["mc_lstm", d] < LEARNED for d in RUNGS if d >= max(WINDOW.values())):
+        return {(a, d): "implementation not capable" for a in WINDOW for d in RUNGS}
+    flat = check_predictions(t)["P3 (LSTM flat: attribution guard)"]
+    out = {}
+    for a, k in WINDOW.items():
+        for d in RUNGS:
+            if c.iqm[a, d] >= LEARNED:
+                v = "cannot test A"
+            elif d <= k - 1 or c.iqm["mc_lstm", d] < LEARNED or not flat:
+                v = "disqualified"
+            else:
+                v = "can test A" if c.lo["mc_lstm", d] > c.hi[a, d] else "unresolved"
+            out[a, d] = v
+    return out
+
+
+def expected_verdicts() -> dict[tuple[str, int], str]:
+    return {(a, d): "cannot test A" if d <= k - 1 else "can test A"
+            for a, k in WINDOW.items() for d in RUNGS}
+
+
 def leaks(df: pd.DataFrame) -> pd.DataFrame:
     """Any seed off 0.5 where the cue is outside the window means the task is broken."""
     ff = df[df.agent.isin(WINDOW)]
@@ -103,6 +127,10 @@ def main() -> None:
     print(t.round(3).to_string(index=False))
     for name, ok in check_predictions(t).items():
         print(f"{'HELD  ' if ok else 'MISSED'} {name}")
+    got = verdicts(t)
+    print(f"{'HELD  ' if got == expected_verdicts() else 'MISSED'} P4 (verdicts)")
+    for agent, k in WINDOW.items():
+        print(f"  k={k}: " + "; ".join(f"d={d} {got[agent, d]}" for d in RUNGS))
     plot(t, Path(a.fig))
 
 

@@ -64,8 +64,10 @@ learning rate, rollout size, discount and entropy bonus are the same for all thr
 starts with forget-gate bias 1.0 (section 8).
 
 **Runs:** 3 agents x 6 rungs x 10 seeds (0 to 9) = 180, passive mode.
-Secondary: `mc_ff_k4` and `mc_lstm` x d in {0, 6} x 10 seeds = 40, active mode, run only if
-the active gate passes.
+Secondary: `mc_ff_k4` and `mc_lstm` x d in {0, 6} x 10 seeds = 40, active mode. Run only if a
+one-seed active gate with the final configs (seed 140) gives `mc_ff_k4` 1.0 at d=0 and `mc_lstm`
+1.0 at both rungs. Active results are reported whatever they show and do not affect the verdicts.
+Package versions are those in `requirements.txt`.
 
 ## 3. Endpoint and statistics
 
@@ -86,6 +88,24 @@ Also report the number of seeds at success 1.0. IQM hides up to two failed seeds
 - **P4 (verdicts).** For k=4 the protocol reports "cannot test A" at d in {0, 2} and "can test A"
   at d >= 4. For k=8 the switch is between d=6 and d=8.
 
+### Verdict rule (applied by `Analysis/rl_positive_control_analysis.py`, no discretion)
+
+**Capability check, first.** S is present for both windows at d in {8, 10}. The LSTM must reach
+IQM >= 0.95 at both. If it does not, the verdict everywhere is **implementation not capable**: a
+missing difference would say nothing about the task.
+
+Then, for each window k and rung d, in this order:
+
+1. Feedforward IQM >= 0.95: **cannot test A**. The baseline already solves the rung.
+2. Otherwise, if d <= k - 1, or the LSTM IQM is < 0.95, or P3 fails: **disqualified**. The rung is
+   hard for a reason other than S.
+3. Otherwise, if the LSTM's 95% CI lies entirely above the feedforward CI: **can test A**.
+4. Otherwise: **unresolved**.
+
+Using the LSTM both to show capability and to read the gap would be circular if the aim were to
+learn whether recurrence helps. Here that answer is known, and the aim is to check the verdicts
+against it. For an open hypothesis, capability has to be shown on a separate task.
+
 The 0.5 values follow from the design. What the experiment can get wrong is whether the
 feedforward agents learn every rung they are able to solve, and whether the LSTM learns every rung.
 
@@ -97,6 +117,7 @@ feedforward agents learn every rung they are able to solve, and whether the LSTM
 | LSTM also falls as d rises | Attribution fails. The rung is hard to learn, not only memory-dependent. Report; no positive verdict at those rungs. |
 | Feedforward fails where d <= k-1 | Optimisation failure, not S. Those rungs are disqualified. Report. |
 | Feedforward above 0.5 where d >= k | Impossible by design: the cue is leaking. Stop, fix, amend, re-run. |
+| LSTM below 0.95 at d = 8 or 10 | Implementation not capable. No verdict about the task. The control fails. |
 | Break does not move with k | The ladder is not dialling S. The control fails. |
 
 ## 6. Rules
@@ -186,6 +207,10 @@ to the LSTM; the feedforward configs are unchanged, so their seed-110 gate still
 
 Re-gate with the adopted config, LSTM, seed 120: 1.00 at all six rungs, first solved by 30k steps
 (`results/csv/gate/rl_memory_control_lstm_seed120.csv`).
+
+Second re-gate, LSTM, seeds 130 and 131, run independently on the machine used for the claim-grade
+runs (2026-12-31): 1.00 in all 12 cells, first solved by 40k steps
+(`results/csv/gate/rl_memory_control_passive.csv`). No setting was changed afterwards.
 
 This tunes the recurrent agent until it can learn the task. That is legitimate for a control whose
 purpose is to contain a learnable S, but it must be stated in the paper.

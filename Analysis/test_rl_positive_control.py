@@ -76,3 +76,32 @@ def test_forget_bias_sets_only_the_forget_gate():
         assert torch.all(m.bias_ih_l0[4:8] + m.bias_hh_l0[4:8] == 1.0)
     keep = [0, 1, 2, 3] + list(range(8, 16))
     assert torch.equal(a.bias_ih_l0[keep], before[keep])
+
+
+def test_verdicts_match_ground_truth_on_expected_pattern():
+    assert an.verdicts(an.aggregate(table())) == an.expected_verdicts()
+
+
+def test_incapable_lstm_gives_no_verdict_about_the_task():
+    got = an.verdicts(an.aggregate(table(lambda d: 1.0 if d < 8 else 0.5)))
+    assert set(got.values()) == {"implementation not capable"}
+
+
+def test_unlearned_but_solvable_rung_is_disqualified():
+    df = table()
+    df.loc[(df.agent == "mc_ff_k8") & (df.gap == 6), "success_rate"] = 0.75
+    got = an.verdicts(an.aggregate(df))
+    assert got["mc_ff_k8", 6] == "disqualified" and got["mc_ff_k4", 6] == "can test A"
+
+
+def test_real_preregistration_is_readable():
+    assert mc.prereg_is_frozen() in (True, False)
+
+
+def test_script_runs_end_to_end_and_writes_the_figure(tmp_path, monkeypatch, capsys):
+    csv, fig = tmp_path / "x.csv", tmp_path / "x.png"
+    table().to_csv(csv, index=False)
+    monkeypatch.setattr("sys.argv", ["prog", "--csv", str(csv), "--fig", str(fig)])
+    an.main()
+    out = capsys.readouterr().out
+    assert out.count("HELD") == 4 and "MISSED" not in out and fig.stat().st_size > 0

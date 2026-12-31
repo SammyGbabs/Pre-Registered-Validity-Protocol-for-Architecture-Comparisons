@@ -38,7 +38,7 @@ COLUMNS = ("stage", "mode", "agent", "algo", "stack_k", "gap", "seed", "env_step
 
 
 def load_config(path: str | Path) -> dict[str, Any]:
-    cfg = yaml.safe_load(Path(path).read_text())
+    cfg = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
     if cfg.get("algo") not in ("ppo", "recurrent_ppo"):
         raise ValueError(f"{path}: algo must be ppo or recurrent_ppo, got {cfg.get('algo')!r}")
     if cfg["algo"] == "recurrent_ppo" and cfg["stack_k"] != 1:
@@ -47,7 +47,7 @@ def load_config(path: str | Path) -> dict[str, Any]:
 
 
 def prereg_is_frozen(path: Path = PREREG) -> bool:
-    return any(ln.startswith("**Status:** FROZEN") for ln in path.read_text().splitlines())
+    return any(ln.startswith("**Status:** FROZEN") for ln in path.read_text(encoding="utf-8").splitlines())
 
 
 def check_stage(stage: str, seed: int) -> None:
