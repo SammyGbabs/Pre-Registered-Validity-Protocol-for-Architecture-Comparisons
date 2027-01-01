@@ -1,0 +1,23 @@
+# Capacity probe (docs/CAPACITY_PROBE_PREREGISTRATION.md): how small a network can copy the
+# trained navigation policy, and how small a network can copy its value function?
+config_id: capacity_probe
+cells: [ppo_exp1, p2_strict_sym, p2_alias_sym, p2_proxnoise_sym, p2_flicker07_sym]
+widths: [0, 1, 2, 4, 8, 16, 32, 64, 128, 256]   # one hidden layer; 0 = linear
+restarts: 3
+# data
+episodes: 300                # teacher episodes for fitting
+heldout_episodes: 100
+explore_eps: 0.1             # random-action rate while collecting, so copies see off-path states
+dagger_rounds: 2             # extra rounds on states the copy itself visits, teacher-labelled
+dagger_episodes: 50
+success_episodes: 200        # fresh episodes, no exploration, for teacher and chosen copy
+# fitting
+fit_steps: 1500
+fit_batch: 1024
+fit_lr: 0.01                 # decays linearly to 0
+# thresholds
+success_ratio: 0.95          # copy succeeds at >= this fraction of the teacher's success
+fit_threshold: 0.95          # action agreement (policy) and R^2 (value), held-out states
+easy_width: 16
+hard_width: 256              # the baseline actor is two layers of 256
+ordering_cells: [ppo_exp1, p2_strict_sym, p2_alias_sym]   # deterministic observations (C2)
