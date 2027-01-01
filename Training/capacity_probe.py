@@ -73,6 +73,8 @@ def fit(net, x: np.ndarray, y: np.ndarray, cfg: dict[str, Any], classify: bool, 
     import torch
     g = torch.Generator().manual_seed(seed)
     X, Y = torch.as_tensor(x), torch.as_tensor(y)
+    if classify:
+        Y = Y.long()                       # NumPy < 2 on Windows defaults to int32
     opt = torch.optim.Adam(net.parameters(), lr=cfg["fit_lr"])
     steps = cfg["fit_steps"]
     sched = torch.optim.lr_scheduler.LambdaLR(opt, lambda s: 1 - s / steps)

@@ -50,6 +50,12 @@ def test_copies_separate_linear_from_nonlinear_targets():
     assert cp.agreement(cp.fit(cp.make_net(2, 32, 2), x, xor, FIT, True, 0), x, xor) > 0.95
 
 
+@pytest.mark.parametrize("dtype", [np.int32, np.int64])
+def test_fit_accepts_either_integer_width(dtype):
+    x = np.random.default_rng(0).uniform(-1, 1, (64, 2)).astype(np.float32)
+    cp.fit(cp.make_net(2, 0, 2), x, (x[:, 0] > 0).astype(dtype), dict(FIT, fit_steps=2), True, 0)
+
+
 def test_shuffled_labels_are_a_function_of_the_observation():
     x = np.array([[0, 1], [1, 0], [0, 1], [2, 2]], np.float32)
     y = cp.shuffled_labels(x, 5, 0)
