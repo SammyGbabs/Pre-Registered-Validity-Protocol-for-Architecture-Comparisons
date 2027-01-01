@@ -1,10 +1,8 @@
 # Capacity Probe (Study 2, Navigation) - Pre-Registration
 
-**Status:** DRAFT
-(To freeze: change the line above to FROZEN, fill the date, commit on its own, push. Claim-grade
-runs are blocked until then. Afterwards, changes are dated amendments at the bottom only.)
+**Status:** FROZEN
 
-**Author:** Samuel Babalola. **Date registered:** _(fill at freeze)_
+**Author:** Samuel Babalola. **Date registered:** January 1st 2027
 
 ---
 
